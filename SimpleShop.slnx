@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="SimpleShop.Orders.Application/SimpleShop.Orders.Application.csproj" />
+  <Project Path="SimpleShop.Orders.Domain/SimpleShop.Orders.Domain.csproj" />
+  <Project Path="SimpleShop.Orders.Infrastructure/SimpleShop.Orders.Infrastructure.csproj" />
+  <Project Path="SimpleShop.Web/SimpleShop.Web.csproj" />
+</Solution>
