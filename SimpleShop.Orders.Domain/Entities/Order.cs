@@ -11,7 +11,7 @@ public class Order
     public DateTime CreatedAt { get; private set; }
 
     // Скрытая коллекция
-    private readonly List<OrderItem> _items = new();
+    private readonly List<OrderItem> _items = [];
 
     // Отдаем наружу только для чтения, чтобы нельзя было добавить товар "в обход" бизнес-правил
     public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
@@ -57,7 +57,7 @@ public class Order
     // Изменение статуса
     public void MarkAsPaid()
     {
-        if (!_items.Any())
+        if (_items.Count == 0)
             throw new InvalidOperationException("Нельзя оплатить пустой заказ");
         if (Status != OrderStatus.Draft)
             throw new InvalidOperationException("Оплатить можно только черновик");

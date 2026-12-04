@@ -17,7 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SimpleShop.Orders.Application\SimpleShop.Orders.Application.csproj" />
     <ProjectReference Include="..\SimpleShop.Orders.Infrastructure\SimpleShop.Orders.Infrastructure.csproj" />
   </ItemGroup>
 

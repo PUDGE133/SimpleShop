@@ -6,8 +6,8 @@ public class OrderItem
 {
     public Guid Id { get; private set; }
     public Guid ProductId { get; private set; }
-    public string ProductName { get; private set; }
-    public Money Price { get; private set; }
+    public string ProductName { get; private set; } = null!;
+    public Money Price { get; private set; } = null!;
     public int Quantity { get; private set; }
 
     // Для EF Core
@@ -23,7 +23,7 @@ public class OrderItem
     }
 
     // Вычисляемая логика
-    public Money GetTotalPrice() => new Money(Price.Amount * Quantity, Price.Currency);
+    public Money GetTotalPrice() => new(Price.Amount * Quantity, Price.Currency);
 
     // Изменение количества (бизнес-правило)
     public void UpdateQuantity(int newQuantity)

@@ -4,7 +4,7 @@
 public record Money
 {
     public decimal Amount { get; }
-    public string Currency { get; }
+    public string Currency { get; private set; } = null!;
 
     // Приватный конструктор для EF Core, если понадобится
     private Money() { }
