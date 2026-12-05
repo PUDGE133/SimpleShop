@@ -1,0 +1,113 @@
+﻿@page "/checkout"
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using SimpleShop.Orders.Application.Services
+@inject OrderService OrderService
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize]
+
+<h3>Оформление заказа</h3>
+
+@if (string.IsNullOrEmpty(_statusMessage) == false)
+{
+    <div class="alert @(_isSuccess ? "alert-success" : "alert-danger")" role="alert">
+        @_statusMessage
+    </div>
+}
+
+<div class="card mb-4" style="max-width: 400px;">
+    <div class="card-body">
+        <h5 class="card-title">Добавить товар</h5>
+        
+        <div class="mb-3">
+            <label class="form-label">Название товара</label>
+            <input type="text" class="form-control" @bind="_productName" />
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label">Цена</label>
+            <input type="number" step="0.01" class="form-control" @bind="_price" />
+        </div>
+
+        <button class="btn btn-primary" @onclick="AddToCart">В корзину</button>
+    </div>
+</div>
+
+@if (_cartItems.Any())
+{
+    <h5>Ваша корзина:</h5>
+    <ul class="list-group mb-3" style="max-width: 400px;">
+        @foreach (var item in _cartItems)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                @item.ProductName
+                <span class="badge bg-primary rounded-pill">@item.Price ₽</span>
+            </li>
+        }
+    </ul>
+    
+    <button class="btn btn-success" @onclick="PlaceOrder">Оформить заказ</button>
+}
+
+@code {
+    private string _productName = "";
+    private decimal _price = 0;
+    private string _statusMessage = "";
+    private bool _isSuccess = false;
+
+    // Простая "корзина" в памяти для демонстрации
+    private List<CreateOrderItemDto> _cartItems = new();
+
+    private void AddToCart()
+    {
+        if (string.IsNullOrWhiteSpace(_productName) || _price <= 0)
+        {
+            _statusMessage = "Введите корректное название и цену";
+            _isSuccess = false;
+            return;
+        }
+
+        _cartItems.Add(new CreateOrderItemDto(
+            ProductId: Guid.NewGuid(),
+            ProductName: _productName,
+            Price: _price,
+            Currency: "RUB",
+            Quantity: 1
+        ));
+
+        _productName = "";
+        _price = 0;
+        _statusMessage = "";
+    }
+
+    private async Task PlaceOrder()
+    {
+        try
+        {
+            // Получаем текущего авторизованного пользователя
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                // Достаем ID пользователя из клеймов (Identity использует ClaimTypes.NameIdentifier)
+                var userIdStr = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (Guid.TryParse(userIdStr, out var userId))
+                {
+                    // Вызываем наш Use Case из слоя Application!
+                    var orderId = await OrderService.CreateOrderAsync(new CreateOrderDto(userId, _cartItems));
+
+                    _statusMessage = $"Заказ #{orderId} успешно создан!";
+                    _isSuccess = true;
+                    _cartItems.Clear(); // Очищаем корзину
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Ошибка: {ex.Message}";
+            _isSuccess = false;
+        }
+    }
+}
